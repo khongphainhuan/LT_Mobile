@@ -158,7 +158,7 @@ fun TheViec(cv: CongViec, hienNgay: Boolean, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.surface
     ) {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            VongTronHoanThanh(cv.daXong, onClick = { cv.doiTrangThai() })
+            VongTronHoanThanh(cv.daXong, onClick = { KhoDuLieu.doiTrangThai(cv) })
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

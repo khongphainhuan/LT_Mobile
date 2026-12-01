@@ -127,7 +127,10 @@ fun ManHinhChiTiet(nav: NavController, id: Int) {
                 KhungThe(modifier = Modifier.fillMaxWidth()) {
                     for (vn in cv.dsViecNho.toList()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = vn.daXong, onCheckedChange = { vn.daXong = it })
+                            Checkbox(checked = vn.daXong, onCheckedChange = {
+                                vn.daXong = it
+                                KhoDuLieu.capNhat(cv)
+                            })
                             Text(
                                 vn.ten,
                                 fontSize = 14.sp,
@@ -135,7 +138,10 @@ fun ManHinhChiTiet(nav: NavController, id: Int) {
                                 textDecoration = if (vn.daXong) TextDecoration.LineThrough else TextDecoration.None,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(onClick = { cv.dsViecNho.remove(vn) }) {
+                            IconButton(onClick = {
+                                cv.dsViecNho.remove(vn)
+                                KhoDuLieu.capNhat(cv)
+                            }) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Xóa việc nhỏ", tint = MauDo, modifier = Modifier.size(20.dp))
                             }
                         }
@@ -151,6 +157,7 @@ fun ManHinhChiTiet(nav: NavController, id: Int) {
                         )
                         TextButton(onClick = {
                             cv.themViecNho(viecNhoMoi)
+                            KhoDuLieu.capNhat(cv)
                             viecNhoMoi = ""
                         }) {
                             Text("Thêm")
@@ -162,7 +169,7 @@ fun ManHinhChiTiet(nav: NavController, id: Int) {
 
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Button(
-                    onClick = { cv.doiTrangThai() },
+                    onClick = { KhoDuLieu.doiTrangThai(cv) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),

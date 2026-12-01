@@ -32,7 +32,7 @@ fun ManHinhTrangChu(nav: NavController) {
     val tong = KhoDuLieu.dsCongViec.size
     val xong = KhoDuLieu.soViecXong()
     val tiLe = if (tong == 0) 0f else xong.toFloat() / tong
-    val viecHomNay = KhoDuLieu.dsCongViec.filter { it.ngay == "Hôm nay" }
+    val viecHomNay = KhoDuLieu.dsCongViec.filter { it.laHomNay() }
     val mauChinh = MaterialTheme.colorScheme.primary
 
     KhungManHinhChinh(nav, "home") { padding ->
@@ -83,7 +83,7 @@ fun ManHinhTrangChu(nav: NavController) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Tiến độ hôm nay", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
                     Text("$xong/$tong việc", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    Text("Bắt đầu từ việc nhỏ nhất nhé.", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                    Text(KhoDuLieu.loiDongVien, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
                 }
                 Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(

@@ -27,7 +27,11 @@ import androidx.navigation.NavController
 
 @Composable
 fun ManHinhThemViec(nav: NavController, viecCanSua: CongViec?) {
-    val dsNgay = remember { dsNgayChon() }
+    val dsNgay = remember {
+        val ds = dsNgayChon()
+        // Sửa việc có ngày đã qua thì vẫn giữ ngày cũ trong danh sách chọn
+        if (viecCanSua != null && viecCanSua.ngay !in ds) listOf(viecCanSua.ngay) + ds else ds
+    }
     var ten by remember { mutableStateOf(viecCanSua?.ten ?: "") }
     var ghiChu by remember { mutableStateOf(viecCanSua?.ghiChu ?: "") }
     var nhom by remember { mutableStateOf(viecCanSua?.nhom ?: NhomViec.HOC_TAP) }
@@ -52,6 +56,7 @@ fun ManHinhThemViec(nav: NavController, viecCanSua: CongViec?) {
             viecCanSua.gio = gio
             viecCanSua.nhacNho = nhacNho
             viecCanSua.uuTien = uuTien
+            KhoDuLieu.capNhat(viecCanSua)
         }
         nav.popBackStack()
     }
@@ -137,7 +142,7 @@ fun ManHinhThemViec(nav: NavController, viecCanSua: CongViec?) {
 
             Spacer(modifier = Modifier.height(16.dp))
             KhungThe(modifier = Modifier.fillMaxWidth()) {
-                DongChonGiaTri(Icons.Filled.DateRange, "Ngày", ngay, dsNgay) { ngay = it }
+                DongChonGiaTri(Icons.Filled.DateRange, "Ngày", ngay, dsNgay, hienThi = { nhanNgay(it) }) { ngay = it }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 DongChonGiaTri(Icons.Filled.Refresh, "Giờ", gio, dsGioChon) { gio = it }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -201,6 +206,7 @@ fun DongChonGiaTri(
     nhan: String,
     giaTri: String,
     luaChon: List<String>,
+    hienThi: (String) -> String = { it },
     onChon: (String) -> Unit
 ) {
     var moMenu by remember { mutableStateOf(false) }
@@ -215,12 +221,12 @@ fun DongChonGiaTri(
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
             Text(nhan, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text(giaTri, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+            Text(hienThi(giaTri), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
         }
         DropdownMenu(expanded = moMenu, onDismissRequest = { moMenu = false }) {
             for (lc in luaChon) {
                 DropdownMenuItem(
-                    text = { Text(lc) },
+                    text = { Text(hienThi(lc)) },
                     onClick = {
                         onChon(lc)
                         moMenu = false

@@ -1,8 +1,12 @@
 package com.mainhuan.uthtodo
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +16,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -26,6 +31,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        DichVuFirebase.khoiTao(this)
+        NhacViec.khoiTao(this)
+        DichVuFirebase.taiCauHinhTuXa()
         setContent {
             GiaoDienUthTodo {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -85,12 +93,22 @@ fun GiaoDienUthTodo(content: @Composable () -> Unit) {
 fun UngDung() {
     val nav = rememberNavController()
 
+    // Android 13 trở lên: xin quyền hiện thông báo (cho Cloud Messaging)
+    val xinQuyen = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            xinQuyen.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     NavHost(navController = nav, startDestination = "splash") {
 
         composable("splash") {
             ManHinhSplash(
                 onXong = {
-                    nav.navigate("onboarding/0") {
+                    // Đã đăng nhập từ trước thì vào thẳng trang chủ
+                    val dich = if (DichVuFirebase.khoiPhucPhien()) "home" else "onboarding/0"
+                    nav.navigate(dich) {
                         popUpTo("splash") { inclusive = true }
                     }
                 }
@@ -112,8 +130,7 @@ fun UngDung() {
 
         composable("login") {
             ManHinhDangNhap(
-                onDangNhap = { nguoiDung ->
-                    KhoDuLieu.nguoiDung = nguoiDung
+                onThanhCong = {
                     nav.navigate("home") {
                         popUpTo(nav.graph.id) { inclusive = true }
                     }

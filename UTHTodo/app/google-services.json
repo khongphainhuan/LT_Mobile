@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "421494464511",
+    "project_id": "uthtodo-78d7c",
+    "storage_bucket": "uthtodo-78d7c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:421494464511:android:5b29a129b6232fe3e711ca",
+        "android_client_info": {
+          "package_name": "com.mainhuan.uthtodo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "421494464511-67jm701g4utgpuepsuotr0fn48ss1kpo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mainhuan.uthtodo",
+            "certificate_hash": "6df5fab4c85b6e8dc18221d8059b43b8471a870d"
+          }
+        },
+        {
+          "client_id": "421494464511-thj505olbquvlilr0cq0si79oklerlug.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiCPQW_USyLd9HTzuBTZsUEk3Vk2Zloq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "421494464511-thj505olbquvlilr0cq0si79oklerlug.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

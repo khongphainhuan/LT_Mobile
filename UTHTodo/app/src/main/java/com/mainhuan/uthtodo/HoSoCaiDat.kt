@@ -1,5 +1,6 @@
 package com.mainhuan.uthtodo
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -98,7 +100,10 @@ fun ManHinhCaiDat(nav: NavController) {
 
             TieuDeMuc("THÔNG BÁO")
             KhungThe(modifier = Modifier.fillMaxWidth()) {
-                DongCongTac("Nhắc việc", "Báo trước hạn chót 15 phút", caiDat.nhacViec) { caiDat.nhacViec = it }
+                DongCongTac("Nhắc việc", "Báo trước hạn chót 15 phút", caiDat.nhacViec) {
+                    caiDat.nhacViec = it
+                    NhacViec.capNhatTatCa(KhoDuLieu.dsCongViec)
+                }
                 DongCongTac("Âm thanh", "Phát âm khi có thông báo", caiDat.amThanh) { caiDat.amThanh = it }
                 DongCongTac("Tổng kết cuối ngày", "Gửi lúc 21:00 mỗi tối", caiDat.tongKetCuoiNgay) { caiDat.tongKetCuoiNgay = it }
             }
@@ -108,6 +113,14 @@ fun ManHinhCaiDat(nav: NavController) {
                 DongCaiDat(null, "Ngôn ngữ", "Tiếng Việt")
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 DongCaiDat(Icons.Filled.Info, "Giới thiệu UTH Todo", "Phiên bản 1.0")
+            }
+
+            // Dùng để kiểm tra Crashlytics: app sẽ bị dừng, mở lại app thì lỗi được gửi lên Firebase
+            TieuDeMuc("KIỂM TRA FIREBASE")
+            KhungThe(modifier = Modifier.fillMaxWidth()) {
+                DongCaiDat(null, "Gây lỗi thử (Crashlytics)", "›", onClick = {
+                    throw RuntimeException("Lỗi thử để kiểm tra Crashlytics")
+                })
             }
         }
     }
@@ -168,9 +181,14 @@ fun MauXemTruoc(nen: Color, thanh: Color, modifier: Modifier) {
 @Composable
 fun ManHinhHoSo(nav: NavController) {
     val nd = KhoDuLieu.nguoiDung ?: NguoiDung(ten = "UTH", email = "", lienKetGoogle = false)
+    val tong = KhoDuLieu.dsCongViec.size
+    val xong = KhoDuLieu.soViecXong()
+    val tiLe = if (tong == 0) 0 else xong * 100 / tong
+    val viecTrongTuan = KhoDuLieu.viecXongTrongTuan()
     val mauChinh = MaterialTheme.colorScheme.primary
     val mauPhu = MaterialTheme.colorScheme.onSurfaceVariant
     val mauDo = Color(0xFFDC2626)
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -214,13 +232,17 @@ fun ManHinhHoSo(nav: NavController) {
                 Spacer(modifier = Modifier.height(8.dp))
                 NhanMau("✓ Đã liên kết tài khoản Google", Color(0xFFDCFCE7), Color(0xFF15803D))
             }
+            if (nd.laKhach) {
+                Spacer(modifier = Modifier.height(8.dp))
+                NhanMau("Tài khoản khách – đăng xuất sẽ mất dữ liệu", Color(0xFFFEF3C7), Color(0xFFB45309))
+            }
 
             // 3 ô thống kê
             Spacer(modifier = Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OThongKe("${nd.soViecDaXong}", "Việc đã xong", Modifier.weight(1f))
-                OThongKe("${nd.chuoiNgay} ngày", "Chuỗi liên tiếp", Modifier.weight(1f))
-                OThongKe("${nd.tiLeDungHan}%", "Đúng hạn", Modifier.weight(1f))
+                OThongKe("$xong", "Việc đã xong", Modifier.weight(1f))
+                OThongKe("${tong - xong}", "Đang chờ", Modifier.weight(1f))
+                OThongKe("$tiLe%", "Hoàn thành", Modifier.weight(1f))
             }
 
             // Biểu đồ cột tuần này
@@ -228,15 +250,15 @@ fun ManHinhHoSo(nav: NavController) {
             KhungThe(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Tuần này", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text("${nd.viecTrongTuan.sum()}/${nd.mucTieuTuan} việc", fontSize = 12.sp, color = mauPhu)
+                    Text("${viecTrongTuan.sum()} việc xong", fontSize = 12.sp, color = mauPhu)
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                BieuDoTuan(nd.viecTrongTuan)
+                BieuDoTuan(viecTrongTuan)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
             KhungThe(modifier = Modifier.fillMaxWidth()) {
-                DongCaiDat(Icons.Filled.Refresh, "Đồng bộ dữ liệu", "Vừa xong")
+                DongCaiDat(Icons.Filled.Refresh, "Đồng bộ dữ liệu", "Firestore")
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 DongCaiDat(Icons.Filled.Lock, "Quyền riêng tư", "›")
             }
@@ -244,7 +266,8 @@ fun ManHinhHoSo(nav: NavController) {
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedButton(
                 onClick = {
-                    KhoDuLieu.nguoiDung = null
+                    DichVuFirebase.dangXuat()
+                    Toast.makeText(context, "Đã đăng xuất", Toast.LENGTH_SHORT).show()
                     nav.navigate("login") {
                         popUpTo(nav.graph.id) { inclusive = true }
                     }
